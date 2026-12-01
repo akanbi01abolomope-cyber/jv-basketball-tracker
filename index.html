@@ -70,7 +70,10 @@ body.authenticated>#authGate{display:none!important}
 </section>
 <main>
  <div class="toolbar">
-  <div class="tabs" role="tablist"><button class="tab active" data-tab="practice">Practice tracker</button><button class="tab" data-tab="roster">Roster</button><button class="tab" data-tab="history">Practice history</button><button class="tab" data-tab="gameDay">Game day</button></div>
+  <div class="tabs" role="tablist"><button class="tab active" data-tab="practice">Practice tracker</button><button class="tab" data-tab="roster">Roster</button><button class="tab" data-tab="history">Practice history</button><button class="tab" data-tab="gameDay">Game day</button><button class="tab" type="button"
+  onclick="window.location.href='./uniforms.html'">
+  Uniform tracker
+</button></div>
   <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button class="outline small" id="exportBtn">Export backup</button><button class="outline small" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div>
  </div>
  <section class="panel active" id="practice">
