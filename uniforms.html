@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6f1838">
+<title>JV Basketball · Uniform Tracker</title>
+<style>
+:root{--wine:#76213f;--wine2:#5e1731;--ink:#20212a;--muted:#697080;--line:#e3e5eb;--bg:#f4f5f8;--card:#fff;--green:#d9ead8;--yellow:#fff0c7;--orange:#f8dfcf;--red:#f3d1d3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,var(--wine2),var(--wine));color:#fff;padding:22px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border:1px solid #ffffff66;border-radius:12px;display:grid;place-items:center;font-size:22px}.brand h1{font-size:19px;margin:0;font-weight:750}.brand p{margin:2px 0 0;color:#f2dfe6;font-size:12px}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;transition:.15s}.primary{background:var(--wine);color:#fff}.primary:hover{background:var(--wine2)}.light{background:#fff;color:var(--wine)}.outline{background:#fff;border:1px solid var(--line);color:#333}.danger{background:#fff0f0;color:#a32935}.small{padding:7px 10px;font-size:12px}
+main{max-width:1450px;margin:auto;padding:24px clamp(12px,3vw,36px) 48px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs{display:flex;gap:6px;background:#e9eaf0;padding:4px;border-radius:11px}.tab{background:transparent;color:#596071;padding:9px 14px;text-decoration:none;border-radius:8px}.tab.active{background:#fff;color:var(--wine);box-shadow:0 1px 4px #18203a15}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px}.stat .k{color:var(--muted);font-size:12px;font-weight:600}.stat .v{font-size:26px;font-weight:780;margin-top:5px}.stat .hint{font-size:11px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:17px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools input,.tools select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit}
+.table-wrap{overflow:auto}.tracker{width:100%;border-collapse:collapse;min-width:1040px}.tracker th{background:#f6f1f3;color:#572039;text-align:left;font-size:11px;line-height:1.3;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}.tracker td{padding:8px;border-bottom:1px solid #eceef2;vertical-align:middle}.tracker tbody tr:hover{background:#fcfafb}.tracker input,.tracker select{width:100%;min-width:70px;border:1px solid transparent;background:transparent;border-radius:6px;padding:8px 6px;color:var(--ink);font:inherit}.tracker input:focus,.tracker select:focus{outline:1px solid var(--wine);background:#fff;border-color:var(--wine)}.tracker .player{min-width:155px;font-weight:700}.tracker .notes{min-width:145px}.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:750}.pill.assigned{background:var(--green);color:#245b2b}.pill.returned{background:#e2eaf8;color:#284d83}.pill.missing{background:var(--red);color:#8d2530}.pill.damaged{background:var(--orange);color:#8a471e}.pill.unassigned{background:#eceef2;color:#596071}
+.table-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;color:var(--muted);font-size:12px}.empty{padding:38px 16px;text-align:center;color:var(--muted)}.auth-gate{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#4d1028,#76213f)}.auth-card{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 18px 60px #16071355}.auth-card h1{margin:0 0 6px;font-size:23px;color:#572039}.auth-card p{margin:0 0 20px;color:#697080}.auth-card label{display:block;margin:13px 0 5px;font-size:12px;font-weight:750;color:#596071}.auth-card input{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:9px;font:inherit}.auth-card button{width:100%;margin-top:16px}#authMessage{min-height:20px;margin-top:12px;font-size:12px;color:#a32935}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#242631;color:#fff;padding:10px 15px;border-radius:9px;box-shadow:0 5px 25px #0003;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+#app{display:none}body.authenticated #authGate{display:none}body.authenticated #app{display:block}
+@media(max-width:700px){header{padding:16px}.stats{grid-template-columns:repeat(2,1fr)}main{padding:16px 10px}.brand h1{font-size:16px}.toolbar{align-items:flex-start}}
+@media print{header,.toolbar,.tools,.no-print,.table-foot{display:none!important}body{background:#fff}main{padding:0}.panel{border:0}.tracker{min-width:0;font-size:9px}.tracker th,.tracker td{padding:4px}}
+</style>
+</head>
+<body>
+<section id="authGate" class="auth-gate" aria-label="Sign in required">
+  <form class="auth-card" id="loginForm">
+    <div style="font-size:30px;margin-bottom:10px">🏀</div>
+    <h1>JV Uniform Tracker</h1>
+    <p>Sign in with an authorized team account to manage uniforms.</p>
+    <label for="email">Authorized email</label><input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+    <button class="primary" id="signIn" type="submit">Sign in</button>
+    <div id="authMessage" role="status" aria-live="polite">Connecting to team account…</div>
+  </form>
+</section>
+<div id="app">
+<header>
+  <div class="brand"><div class="mark">🏀</div><div><h1>JV Basketball Coach Tracker</h1><p>ILTexas Garland High School · Uniform management</p></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="light" id="printBtn">Print</button><button class="light" id="signOut">Sign out</button></div>
+</header>
+<main>
+  <div class="toolbar">
+    <nav class="tabs"><a class="tab" href="./index.html">Practice tracker</a><a class="tab" href="./index.html#roster">Roster</a><a class="tab" href="./index.html#history">Practice history</a><a class="tab" href="./index.html#gameDay">Game day</a><span class="tab active">Uniforms</span></nav>
+    <div class="tools no-print"><input id="search" placeholder="Search player or jersey…" aria-label="Search"><select id="filter"><option value="all">All statuses</option><option>Assigned</option><option>Returned</option><option>Missing</option><option>Damaged</option><option>Unassigned</option></select><button class="outline small" id="exportCsv">Export CSV</button></div>
+  </div>
+  <section class="stats">
+    <div class="stat"><div class="k">ROSTER SIZE</div><div class="v" id="countRoster">0</div><div class="hint">Players in the shared roster</div></div>
+    <div class="stat"><div class="k">ASSIGNED</div><div class="v" id="countAssigned">0</div><div class="hint">Uniforms checked out</div></div>
+    <div class="stat"><div class="k">RETURNED</div><div class="v" id="countReturned">0</div><div class="hint">Marked as returned</div></div>
+    <div class="stat"><div class="k">NEEDS ATTENTION</div><div class="v" id="countAttention">0</div><div class="hint">Missing or damaged</div></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Player uniform records</h2><p>Assignments and return statuses are shared through the team's existing Firebase record.</p></div><span id="syncStatus" style="font-size:12px;color:#697080">Connecting…</span></div>
+    <div class="table-wrap"><table class="tracker">
+      <thead><tr><th>Player</th><th>Jersey #</th><th>Jersey size</th><th>Shorts size</th><th>Status</th><th>Return date</th><th>Notes</th></tr></thead>
+      <tbody id="uniformRows"><tr><td colspan="7" class="empty">Loading team roster…</td></tr></tbody>
+    </table></div>
+    <div class="table-foot"><span>Changes save automatically and sync to the same team document used by the main tracker.</span><span id="updatedAt">Waiting for account…</span></div>
+  </section>
+  <p style="font-size:12px;color:#697080;margin-top:13px">Only accounts already authorized by your Firebase rules can sign in. The coach and admin can both manage these records; this page does not create new permissions.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA7cWMewsRfFV0K1XbTB0KnKQni7MaQzyI",
+  authDomain: "jv-basketball-tracker.firebaseapp.com",
+  projectId: "jv-basketball-tracker",
+  storageBucket: "jv-basketball-tracker.firebasestorage.app",
+  messagingSenderId: "868009224356",
+  appId: "1:868009224356:web:1a02ad253ea5111fe31e31",
+  measurementId: "G-C6BD9VR0L4"
+};
+const TEAM_DOC_PATH="teams/jv-basketball-tracker";
+const SIZES=["","YS","YM","YL","YXL","S","M","L","XL","XXL"];
+let auth=null,db=null,unsubscribe=null,players=[],uniforms={},currentUser=null,saveTimer=null,applyingRemote=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2000)}
+function setAuthMessage(message,error=true){$("authMessage").textContent=message;$("authMessage").style.color=error?"#a32935":"#16734b"}
+function defaultRecord(){return {jersey:"",jerseySize:"",shortsSize:"",status:"Unassigned",returnDate:"",notes:""}}
+function recordFor(id){if(!uniforms[id])uniforms[id]=defaultRecord();return uniforms[id]}
+function statusPill(status){return String(status||"Unassigned").toLowerCase()}
+function render(){
+ const q=$("search").value.toLowerCase(),f=$("filter").value;
+ const filtered=players.filter(p=>{const r=recordFor(p.id);return(!q||(`${p.name||""} ${p.number??""} ${r.jersey||""}`).toLowerCase().includes(q))&&(f==="all"||r.status===f)});
+ $("uniformRows").innerHTML=filtered.length?filtered.map(p=>{
+   const r=recordFor(p.id),id=esc(p.id);
+   return `<tr data-id="${id}">
+    <td><strong>${esc(p.name||"Unnamed player")}</strong><div style="font-size:11px;color:#697080">Roster #${esc(p.number??"—")}</div></td>
+    <td><input data-field="jersey" aria-label="Jersey number for ${esc(p.name)}" value="${esc(r.jersey)}" placeholder="${esc(p.number??"—")}"></td>
+    <td><select data-field="jerseySize" aria-label="Jersey size for ${esc(p.name)}">${SIZES.map(s=>`<option value="${s}" ${s===r.jerseySize?"selected":""}>${s||"Select"}</option>`).join("")}</select></td>
+    <td><select data-field="shortsSize" aria-label="Shorts size for ${esc(p.name)}">${SIZES.map(s=>`<option value="${s}" ${s===r.shortsSize?"selected":""}>${s||"Select"}</option>`).join("")}</select></td>
+    <td><select data-field="status" aria-label="Uniform status for ${esc(p.name)}">${["Unassigned","Assigned","Returned","Missing","Damaged"].map(s=>`<option ${r.status===s?"selected":""}>${s}</option>`).join("")}</select><div style="margin-top:5px"><span class="pill ${statusPill(r.status)}">${esc(r.status)}</span></div></td>
+    <td><input type="date" data-field="returnDate" aria-label="Return date for ${esc(p.name)}" value="${esc(r.returnDate)}"></td>
+    <td><input class="notes" data-field="notes" aria-label="Notes for ${esc(p.name)}" value="${esc(r.notes)}" placeholder="Optional note"></td>
+   </tr>`;
+ }).join(""):'<tr><td colspan="7" class="empty">No players match this search. Add players in the main roster first.</td></tr>';
+ $("countRoster").textContent=players.length;
+ $("countAssigned").textContent=players.filter(p=>recordFor(p.id).status==="Assigned").length;
+ $("countReturned").textContent=players.filter(p=>recordFor(p.id).status==="Returned").length;
+ $("countAttention").textContent=players.filter(p=>["Missing","Damaged"].includes(recordFor(p.id).status)).length;
+}
+function queueSave(){
+ if(applyingRemote||!currentUser)return;
+ clearTimeout(saveTimer);
+ $("syncStatus").textContent="Saving…";
+ saveTimer=setTimeout(saveUniforms,450);
+}
+async function saveUniforms(){
+ if(!db||!currentUser)return;
+ try{
+   await db.runTransaction(async tx=>{
+     const ref=db.doc(TEAM_DOC_PATH),snap=await tx.get(ref);
+     if(!snap.exists)throw new Error("The shared team record does not exist.");
+     const existing=snap.data()||{},appData=existing.appData||{};
+     tx.set(ref,{appData:{...appData,uniforms},updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.email||"authorized account"},{merge:true});
+   });
+   $("syncStatus").textContent="Live sync on";
+   $("updatedAt").textContent="Last saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ }catch(err){$("syncStatus").textContent="Save failed";toast("Could not save uniforms: "+err.message)}
+}
+function startTeamSync(user){
+ if(unsubscribe)unsubscribe();
+ currentUser=user;
+ unsubscribe=db.doc(TEAM_DOC_PATH).onSnapshot(snap=>{
+   if(!snap.exists){$("syncStatus").textContent="Team record not found";return}
+   const appData=snap.data()?.appData||{};
+   applyingRemote=true;
+   players=Array.isArray(appData.players)?appData.players:[];
+   uniforms=appData.uniforms&&typeof appData.uniforms==="object"?appData.uniforms:{};
+   render();
+   applyingRemote=false;
+   $("syncStatus").textContent="Live sync on · "+(user.email||"authorized account");
+   $("updatedAt").textContent="Shared team data loaded";
+ },err=>{$("syncStatus").textContent="Sync error";toast("Firebase sync error: "+err.message)});
+}
+$("uniformRows").addEventListener("change",e=>{
+ const el=e.target;if(!el.dataset.field)return;
+ const tr=el.closest("tr"),id=tr.dataset.id,r=recordFor(id);
+ r[el.dataset.field]=el.value;render();queueSave();
+});
+$("uniformRows").addEventListener("input",e=>{
+ const el=e.target;if(!el.dataset.field||el.tagName!=="INPUT")return;
+ const r=recordFor(el.closest("tr").dataset.id);r[el.dataset.field]=el.value;queueSave();
+});
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("printBtn").onclick=()=>window.print();
+$("exportCsv").onclick=()=>{
+ const cols=["Player","Roster number","Jersey number","Jersey size","Shorts size","Status","Return date","Notes"];
+ const rows=players.map(p=>{const r=recordFor(p.id);return[p.name,p.number,r.jersey,r.jerseySize,r.shortsSize,r.status,r.returnDate,r.notes]});
+ const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.href=url;a.download="jv-uniform-tracker.csv";a.click();URL.revokeObjectURL(url);
+};
+if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+auth=firebase.auth();db=firebase.firestore();
+auth.onAuthStateChanged(user=>{
+ if(user){document.body.classList.add("authenticated");startTeamSync(user)}
+ else{document.body.classList.remove("authenticated");currentUser=null;if(unsubscribe){unsubscribe();unsubscribe=null}setAuthMessage("Sign in with an authorized coach/admin account to continue.");$("syncStatus").textContent="Signed out"}
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("signIn");btn.disabled=true;btn.textContent="Signing in…";
+ try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);setAuthMessage("Access granted.",false)}
+ catch(err){setAuthMessage("Sign-in failed. Check your account and password.")}
+ finally{btn.disabled=false;btn.textContent="Sign in";$("password").value=""}
+});
+$("signOut").onclick=()=>auth.signOut();
+</script>
+</body>
+</html>
